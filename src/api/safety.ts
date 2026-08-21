@@ -12,6 +12,7 @@ import type {
   ReportsQuery,
   RoomsListData,
   RoomsQuery,
+  SafetyMe,
   SafetyReport,
   SafetySummary,
   SafetyUserDetail,
@@ -38,6 +39,10 @@ function queryString(params: Record<string, string | number | undefined>): strin
 
 export function getSummary() {
   return authed<SafetySummary>(`${SAFETY}/summary/`)
+}
+
+export function getMe() {
+  return authed<SafetyMe>(`${SAFETY}/me/`)
 }
 
 export function getRooms(query: RoomsQuery = {}) {
@@ -84,23 +89,18 @@ export function getReports(query: ReportsQuery = {}) {
       status: query.status,
       category: query.category,
       priority: query.priority,
+      priority_max: query.priority_max,
       sla_state: query.sla_state,
       assigned_to: query.assigned_to,
+      id: query.id,
       limit: query.limit ?? 100,
       offset: query.offset,
     })}`,
   )
 }
 
-/** P1 chip = priority 0 (CSAM) and 1. Dual-fetch in case `priority` is an exact match. */
-export async function getSeriousReports(): Promise<ReportsListData> {
-  const [p0, p1] = await Promise.all([getReports({ priority: 0 }), getReports({ priority: 1 })])
-  const byId = new Map<number, SafetyReport>()
-  for (const row of [...p0.reports, ...p1.reports]) {
-    byId.set(row.id, row)
-  }
-  const reports = [...byId.values()].sort((a, b) => (a.sla_due_at ?? "").localeCompare(b.sla_due_at ?? ""))
-  return { ...p1, reports, priority: null }
+export function getReport(report_id: number) {
+  return authed<SafetyReport>(`${SAFETY}/report/${queryString({ report_id })}`)
 }
 
 export function assignReport(report_id: number, assigned_to_user_id?: number) {
@@ -149,8 +149,8 @@ export function liftBan(ban_id: number) {
   })
 }
 
-export function searchUsers(q: string, limit?: number) {
-  return authed<UsersListData>(`${SAFETY}/users/${queryString({ q, limit })}`)
+export function searchUsers(q: string, limit?: number, offset?: number) {
+  return authed<UsersListData>(`${SAFETY}/users/${queryString({ q, limit, offset })}`)
 }
 
 export function getUser(user_id: number) {

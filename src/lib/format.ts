@@ -51,3 +51,11 @@ export function tallyRail(tally: "flagged" | "watch" | "clean"): string {
 export function hostLabel(username: string | null | undefined, fallback = "unknown"): string {
   return username || fallback
 }
+
+/** Username next to the id. Audit rows expose both. */
+export function whoLabel(username: string | null | undefined, id: number | null | undefined): string {
+  if (username && id != null) return `${username} · ${id}`
+  if (username) return username
+  if (id != null) return String(id)
+  return "—"
+}

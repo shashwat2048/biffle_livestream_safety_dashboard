@@ -4,10 +4,13 @@ import { getRooms } from "@/api/safety"
 import type { RoomTally } from "@/api/types"
 import { safetyKeys } from "@/lib/query-keys"
 import { StreamCard } from "@/components/safety/StreamCard"
+import { ListPager } from "@/components/safety/ListPager"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Hint } from "@/components/ui/hint"
 import { HINT } from "@/lib/hint-copy"
 import { cn } from "@/lib/utils"
+
+const PAGE_SIZE = 100
 
 const TALLIES: { id: "all" | RoomTally; label: string; hint: string }[] = [
   { id: "all", label: "All", hint: HINT.tallyAll },
@@ -18,9 +21,10 @@ const TALLIES: { id: "all" | RoomTally; label: string; hint: string }[] = [
 
 export function StreamsPage() {
   const [tally, setTally] = useState<"all" | RoomTally>("all")
+  const [offset, setOffset] = useState(0)
   const rooms = useQuery({
-    queryKey: safetyKeys.rooms(tally),
-    queryFn: () => getRooms(tally === "all" ? {} : { tally }),
+    queryKey: safetyKeys.rooms(tally, offset),
+    queryFn: () => getRooms(tally === "all" ? { offset, limit: PAGE_SIZE } : { tally, offset, limit: PAGE_SIZE }),
     refetchInterval: 15_000,
   })
 
@@ -28,14 +32,20 @@ export function StreamsPage() {
     <div>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-[13px] font-semibold">Live streams</h2>
-        <span className="text-[11px] text-muted-foreground">GET safety/rooms/?tally=</span>
+        <span className="text-[11px] text-muted-foreground">
+          GET safety/rooms/?tally=
+          {rooms.data?.total != null ? ` · ${rooms.data.rooms.length} of ${rooms.data.total}` : ""}
+        </span>
       </div>
       <div className="mb-3.5 flex w-fit border border-border">
         {TALLIES.map((item, index) => (
           <Hint key={item.id} content={item.hint}>
             <button
               type="button"
-              onClick={() => setTally(item.id)}
+              onClick={() => {
+                setTally(item.id)
+                setOffset(0)
+              }}
               className={cn(
                 "bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground",
                 index < TALLIES.length - 1 && "border-r border-border",
@@ -64,11 +74,20 @@ export function StreamsPage() {
           <p className="text-[13px]">If this is empty, the seed command has not been run on dev.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-3 gap-2.5 max-[1100px]:grid-cols-2">
-          {rooms.data?.rooms.map((room) => (
-            <StreamCard key={room.room_id} room={room} compact />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-3 gap-2.5 max-[1100px]:grid-cols-2">
+            {rooms.data?.rooms.map((room) => (
+              <StreamCard key={room.room_id} room={room} compact />
+            ))}
+          </div>
+          <ListPager
+            offset={offset}
+            pageSize={PAGE_SIZE}
+            count={rooms.data?.rooms.length ?? 0}
+            total={rooms.data?.total}
+            onOffset={setOffset}
+          />
+        </>
       )}
     </div>
   )

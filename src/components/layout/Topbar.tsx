@@ -26,7 +26,8 @@ export function Topbar() {
   const queryClient = useQueryClient()
   const { theme, setTheme } = useTheme()
   const { openStopAll } = useSafetyActions()
-  const { isError, isFetching, isPending, staffError, unauthorized } = useSummary()
+  const { data, isError, isFetching, isPending, staffError, unauthorized } = useSummary()
+  const senior = data?.is_senior === true
   const [q, setQ] = useState("")
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -128,7 +129,7 @@ export function Topbar() {
           </span>
         </button>
         </Hint>
-        {path !== "/help" ? (
+        {senior && path !== "/help" ? (
           <Hint content={HINT.stopAll}>
             <Button variant="kill" onClick={openStopAll}>
               <Square className="size-3 fill-current" />

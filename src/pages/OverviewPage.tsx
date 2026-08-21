@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { getAudit, getRooms } from "@/api/safety"
-import { formatAvgResponse, formatClock } from "@/lib/format"
+import { formatAvgResponse, formatClock, whoLabel } from "@/lib/format"
 import { safetyKeys } from "@/lib/query-keys"
 import { useSummary } from "@/hooks/useSummary"
 import { NumberTicker } from "@/components/magicui/number-ticker"
@@ -130,7 +130,10 @@ export function OverviewPage() {
       )}
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-[13px] font-semibold">Recent actions</h2>
-        <span className="text-[11px] text-muted-foreground">GET safety/audit/</span>
+        <span className="text-[11px] text-muted-foreground">
+          GET safety/audit/
+          {audit.data?.total != null ? ` · ${audit.data.actions.length} of ${audit.data.total}` : ""}
+        </span>
       </div>
       {audit.isPending ? (
         <Skeleton className="h-40" />
@@ -157,9 +160,11 @@ export function OverviewPage() {
             {(audit.data?.actions ?? []).map((row) => (
               <TableRow key={row.id}>
                 <TableCell className="mono">{formatClock(row.created_at)}</TableCell>
-                <TableCell className="mono">{row.actor_user_id}</TableCell>
+                <TableCell>{whoLabel(row.actor_username, row.actor_user_id)}</TableCell>
                 <TableCell>{row.action_type}</TableCell>
-                <TableCell className="mono">{row.room_id ?? row.target_user_id ?? "—"}</TableCell>
+                <TableCell>
+                  {whoLabel(row.target_username, row.target_user_id ?? row.target_creator_id)}
+                </TableCell>
                 <TableCell>{row.reason || "—"}</TableCell>
               </TableRow>
             ))}

@@ -12,24 +12,29 @@ import { Input } from "@/components/ui/input"
 import { Hint } from "@/components/ui/hint"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { ListPager } from "@/components/safety/ListPager"
 import { useSafetyActions } from "@/components/safety/SafetyActions"
 import { HINT } from "@/lib/hint-copy"
+
+const PAGE_SIZE = 100
 
 export function UsersPage() {
   const [params, setParams] = useSearchParams()
   const qParam = params.get("q") ?? ""
   const [q, setQ] = useState(qParam)
+  const [offset, setOffset] = useState(0)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const { openBan } = useSafetyActions()
   const invalidate = useInvalidateSafety()
 
   useEffect(() => {
     setQ(qParam)
+    setOffset(0)
   }, [qParam])
 
   const users = useQuery({
-    queryKey: safetyKeys.users(qParam),
-    queryFn: () => searchUsers(qParam),
+    queryKey: safetyKeys.users(qParam, offset),
+    queryFn: () => searchUsers(qParam, PAGE_SIZE, offset),
   })
 
   const detail = useQuery({
@@ -67,7 +72,10 @@ export function UsersPage() {
     <div>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-[13px] font-semibold">Users</h2>
-        <span className="text-[11px] text-muted-foreground">GET safety/users/?q= · lift via ban_id</span>
+        <span className="text-[11px] text-muted-foreground">
+          GET safety/users/?q= · lift via ban_id
+          {users.data?.total != null ? ` · ${users.data.users.length} of ${users.data.total}` : ""}
+        </span>
       </div>
       <form
         className="mb-3 flex gap-2"
@@ -103,6 +111,7 @@ export function UsersPage() {
             <p className="text-[13px]">Search by uid or username.</p>
           </div>
         ) : (
+          <>
           <Table>
             <TableHeader>
               <TableRow>
@@ -146,6 +155,14 @@ export function UsersPage() {
               ))}
             </TableBody>
           </Table>
+          <ListPager
+            offset={offset}
+            pageSize={PAGE_SIZE}
+            count={users.data?.users.length ?? 0}
+            total={users.data?.total}
+            onOffset={setOffset}
+          />
+          </>
         )}
         <aside className="sticky top-0 border border-border bg-card p-3.5">
           {!selectedId ? (

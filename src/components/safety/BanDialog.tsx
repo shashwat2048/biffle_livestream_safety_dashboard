@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { banHost } from "@/api/safety"
 import { ApiError } from "@/api/client"
-import type { BanScope } from "@/api/types"
+import type { BanBody, BanScope } from "@/api/types"
 import { hostLabel } from "@/lib/format"
 import { HINT } from "@/lib/hint-copy"
 import { useInvalidateSafety } from "@/hooks/useInvalidateSafety"
@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Hint } from "@/components/ui/hint"
 import { useSafetyActions } from "@/components/safety/SafetyActions"
+import { useSummary } from "@/hooks/useSummary"
 
 const SCOPES: { id: BanScope; label: string; hint: string }[] = [
   { id: "live_host", label: "Can't go live", hint: HINT.live_host },
@@ -63,6 +64,8 @@ function Chip({
 
 export function BanDialog() {
   const { banTarget, closeBan } = useSafetyActions()
+  const { data: summary } = useSummary()
+  const senior = summary?.is_senior === true
   const invalidate = useInvalidateSafety()
   const [reason, setReason] = useState("")
   const [scope, setScope] = useState<BanScope>("live_host")
@@ -84,6 +87,10 @@ export function BanDialog() {
     }
   }, [banTarget])
 
+  useEffect(() => {
+    if (!senior && minutes == null) setMinutes(1440)
+  }, [senior, minutes])
+
   const reset = () => {
     setReason("")
     setScope("live_host")
@@ -101,17 +108,33 @@ export function BanDialog() {
       toast.error("Channel bans need a room")
       return
     }
+    if (minutes == null && !senior) {
+      toast.error("Senior moderator required.")
+      return
+    }
+    const body: BanBody = {
+      reason: reason.trim(),
+      scope,
+      force_end: true,
+      ...(banTarget.room_id != null ? { room_id: banTarget.room_id } : {}),
+      ...(minutes == null ? {} : { duration_minutes: minutes }),
+    }
+    if (scope === "live_app") {
+      if (banTarget.user_id == null) {
+        toast.error("No person to ban")
+        return
+      }
+      body.user_id = banTarget.user_id
+    } else {
+      if (banTarget.creator_id != null) body.creator_id = banTarget.creator_id
+      if (banTarget.user_id != null) body.user_id = banTarget.user_id
+      if (body.creator_id == null && body.user_id == null) {
+        toast.error("No person to ban")
+        return
+      }
+    }
     setBusy(true)
     try {
-      const useCreator = scope !== "live_app" && banTarget.creator_id != null
-      const body = {
-        reason: reason.trim(),
-        scope,
-        force_end: true,
-        ...(useCreator ? { creator_id: banTarget.creator_id! } : { user_id: banTarget.user_id }),
-        ...(banTarget.room_id != null ? { room_id: banTarget.room_id } : {}),
-        ...(minutes == null ? {} : { duration_minutes: minutes }),
-      }
       await banHost(body)
       toast.success("Ban issued")
       await invalidate()
@@ -119,10 +142,10 @@ export function BanDialog() {
       closeBan()
     } catch (error) {
       if (error instanceof ApiError) {
-        if (
-          error.error_code === "live_senior_required"
-        ) {
+        if (error.error_code === "live_senior_required") {
           toast.error("Senior moderator required.")
+        } else if (error.error_code === "live_ban_target_mismatch") {
+          toast.error(error.error_message)
         } else {
           toast.error(error.error_message)
         }
@@ -156,8 +179,14 @@ export function BanDialog() {
                     {" · "}
                   </>
                 ) : null}
-                Host <span className="mono">{hostLabel(banTarget.username)}</span>. Mods: 24h or 7d. Permanent
-                requires senior (<span className="mono">is_superuser</span>).
+                Host <span className="mono">{hostLabel(banTarget.username)}</span>. Mods: 24h or 7d
+                {senior ? (
+                  <>
+                    . Permanent requires senior (<span className="mono">is_superuser</span>).
+                  </>
+                ) : (
+                  "."
+                )}
               </DialogDescription>
             </DialogHeader>
             <div className="mb-3">
@@ -188,7 +217,7 @@ export function BanDialog() {
               })}
             </div>
             <div className="mb-1 flex gap-1.5">
-              {DURATIONS.map((item) => (
+              {DURATIONS.filter((item) => item.minutes != null || senior).map((item) => (
                 <Chip
                   key={item.label}
                   active={minutes === item.minutes}

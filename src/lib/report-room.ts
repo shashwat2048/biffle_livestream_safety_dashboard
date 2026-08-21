@@ -5,7 +5,9 @@ import type { BanTarget } from "@/components/safety/SafetyActions"
 export function roomFromReport(report: SafetyReport): SafetyRoom | null {
   const room = report.room
   if (!room) return null
-  const hostId = room.host_id
+  const host = room.host
+  const hostId = host?.user_id ?? room.host_id
+  const creatorId = host?.creator_id ?? room.host_id
   return {
     room_id: room.id,
     channel_id: room.channel_id,
@@ -18,9 +20,9 @@ export function roomFromReport(report: SafetyReport): SafetyRoom | null {
     started_at: null,
     scheduled_at: null,
     host: {
-      creator_id: hostId,
+      creator_id: creatorId,
       user_id: hostId,
-      username: null,
+      username: host?.username ?? null,
       profile_pic_url: null,
       go_live_topic: "",
     },
@@ -29,7 +31,7 @@ export function roomFromReport(report: SafetyReport): SafetyRoom | null {
     open_report_count: 1,
     auto_flag: null,
     host_user_id: hostId,
-    host_username: null,
+    host_username: host?.username ?? null,
   }
 }
 
@@ -44,12 +46,14 @@ export function banTargetFromReport(report: SafetyReport): BanTarget | null {
       title: report.room?.title,
     }
   }
-  const hostId = report.room?.host_id ?? report.target_user_id
-  if (hostId == null) return null
+  const host = report.room?.host
+  const userId = host?.user_id ?? report.target_user_id ?? null
+  const creatorId = host?.creator_id ?? report.room?.host_id ?? null
+  if (userId == null && creatorId == null) return null
   return {
-    user_id: report.target_user_id ?? hostId,
-    creator_id: hostId,
-    username: null,
+    user_id: userId,
+    creator_id: creatorId,
+    username: host?.username ?? null,
     room_id: report.room_id,
     title: report.room?.title,
   }

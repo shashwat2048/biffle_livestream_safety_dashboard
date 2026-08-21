@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import type { SafetyRoom } from "@/api/types"
 
 export type BanTarget = {
-  user_id: number
+  user_id: number | null
   creator_id: number | null
   username: string | null
   room_id?: number

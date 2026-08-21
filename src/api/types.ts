@@ -1,4 +1,4 @@
-/** Types generated from live JSON at https://dev.biffle.ai/api/v1 on 2026-08-21. */
+/** Types generated from live JSON at https://dev.biffle.ai/api/v1 on 2026-08-22. */
 
 export type ApiSuccess<T> = {
   success: true
@@ -23,6 +23,13 @@ export type VerifyOtpData = {
   token: string
 }
 
+export type SafetyMe = {
+  user_id: number
+  username: string | null
+  is_staff: boolean
+  is_senior: boolean
+}
+
 export type SafetySummary = {
   live_now: number
   flagged_streams: number
@@ -30,6 +37,8 @@ export type SafetySummary = {
   avg_response_seconds: number | null
   concurrent_viewers: number
   mods_online: number
+  is_staff: boolean
+  is_senior: boolean
 }
 
 export type RoomTally = "flagged" | "watch" | "clean"
@@ -66,6 +75,7 @@ export type RoomsListData = {
   rooms: SafetyRoom[]
   limit: number
   offset: number
+  total: number
 }
 
 export type ReportCategory =
@@ -86,12 +96,19 @@ export type ReportStatus = "open" | "reviewing" | "resolved" | "dismissed"
 
 export type SlaState = "overdue" | "ok"
 
+export type ReportRoomHost = {
+  creator_id: number
+  user_id: number
+  username: string | null
+}
+
 export type ReportRoom = {
   id: number
   title: string
   status: string
   channel_id: string
   host_id: number
+  host: ReportRoomHost | null
 }
 
 export type SafetyReport = {
@@ -121,10 +138,13 @@ export type ReportsListData = {
   reports: SafetyReport[]
   limit: number
   offset: number
+  total: number
   status: ReportStatus | null
   category: ReportCategory | null
   priority: number | null
+  priority_max: number | null
   sla_state: SlaState | null
+  id: number | null
 }
 
 export type UserStatus = "live" | "online" | "offline"
@@ -140,6 +160,8 @@ export type SafetyUserListItem = {
 export type UsersListData = {
   users: SafetyUserListItem[]
   limit: number
+  offset: number
+  total: number
 }
 
 export type BanScope = "live_host" | "live_app" | "channel"
@@ -169,9 +191,11 @@ export type SafetyUserDetail = SafetyUserListItem & {
 export type AuditAction = {
   id: number
   actor_user_id: number
+  actor_username: string | null
   action_type: string
   target_user_id: number | null
   target_creator_id: number | null
+  target_username: string | null
   room_id: number | null
   report_id: number | null
   ban_id: number | null
@@ -184,6 +208,7 @@ export type AuditListData = {
   actions: AuditAction[]
   limit: number
   offset: number
+  total: number
 }
 
 export type HeartbeatData = {
@@ -244,8 +269,10 @@ export type ReportsQuery = {
   status?: ReportStatus
   category?: ReportCategory
   priority?: number
+  priority_max?: number
   sla_state?: SlaState
   assigned_to?: number
+  id?: number
   limit?: number
   offset?: number
 }
