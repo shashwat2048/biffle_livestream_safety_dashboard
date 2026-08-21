@@ -1,0 +1,136 @@
+import { useQuery } from "@tanstack/react-query"
+import { getAudit, getRooms } from "@/api/safety"
+import { formatAvgResponse, formatClock } from "@/lib/format"
+import { safetyKeys } from "@/lib/query-keys"
+import { useSummary } from "@/hooks/useSummary"
+import { NumberTicker } from "@/components/magicui/number-ticker"
+import { StreamCard } from "@/components/safety/StreamCard"
+import { Hint } from "@/components/ui/hint"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { HINT } from "@/lib/hint-copy"
+
+function Stat({
+  value,
+  label,
+  rail,
+  text,
+  hint,
+}: {
+  value: number
+  label: string
+  rail?: "flagged" | "watch" | "clean"
+  text?: string
+  hint?: string
+}) {
+  const railClass =
+    rail === "flagged"
+      ? "border-l-tally-flagged"
+      : rail === "watch"
+        ? "border-l-tally-watch"
+        : rail === "clean"
+          ? "border-l-tally-clean"
+          : "border-l-border"
+  const tile = (
+    <div
+      tabIndex={hint ? 0 : undefined}
+      className={`border border-border border-l-[3px] bg-card px-3.5 py-3 outline-none ${railClass}`}
+    >
+      <div className="mono text-[22px] font-medium tracking-tight tabular-nums">
+        {text ?? <NumberTicker value={value} />}
+      </div>
+      <div className="mt-1 text-[11px] text-muted-foreground">{label}</div>
+    </div>
+  )
+  return hint ? <Hint content={hint}>{tile}</Hint> : tile
+}
+
+export function OverviewPage() {
+  const summary = useSummary()
+  const rooms = useQuery({
+    queryKey: safetyKeys.rooms("flagged"),
+    queryFn: () => getRooms({ tally: "flagged" }),
+    refetchInterval: 15_000,
+  })
+  const audit = useQuery({
+    queryKey: safetyKeys.audit(0),
+    queryFn: () => getAudit(8, 0),
+    refetchInterval: 15_000,
+  })
+
+  if (summary.isPending || !summary.data) {
+    return (
+      <div className="grid grid-cols-6 gap-2">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Skeleton key={i} className="h-[72px]" />
+        ))}
+      </div>
+    )
+  }
+
+  const s = summary.data
+
+  return (
+    <div>
+      <div className="mb-5 grid grid-cols-6 gap-2 max-[1100px]:grid-cols-3">
+        <Stat value={s.live_now} label="Live now" />
+        <Stat value={s.flagged_streams} label="Flagged" rail="flagged" hint={HINT.tallyFlagged} />
+        <Stat value={s.open_reports} label="Open reports" rail="watch" />
+        <Stat value={s.mods_online} label="Mods online" rail="clean" hint={HINT.heartbeat} />
+        <Stat
+          value={s.avg_response_seconds ?? 0}
+          label="Avg response"
+          text={formatAvgResponse(s.avg_response_seconds)}
+        />
+        <Stat value={s.concurrent_viewers} label="Concurrent viewers" />
+      </div>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-[13px] font-semibold">Needs attention</h2>
+        <span className="text-[11px] text-muted-foreground">BE tally · flagged first · poll 15s</span>
+      </div>
+      {rooms.isPending ? (
+        <div className="mb-6 grid grid-cols-3 gap-2.5 max-[1100px]:grid-cols-2">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-48" />
+          ))}
+        </div>
+      ) : (
+        <div className="mb-6 grid grid-cols-3 gap-2.5 max-[1100px]:grid-cols-2">
+          {(rooms.data?.rooms ?? []).map((room) => (
+            <StreamCard key={room.room_id} room={room} />
+          ))}
+        </div>
+      )}
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-[13px] font-semibold">Recent actions</h2>
+        <span className="text-[11px] text-muted-foreground">GET safety/audit/</span>
+      </div>
+      {audit.isPending ? (
+        <Skeleton className="h-40" />
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Time</TableHead>
+              <TableHead>Actor</TableHead>
+              <TableHead>Action</TableHead>
+              <TableHead>Target</TableHead>
+              <TableHead>Reason</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {(audit.data?.actions ?? []).map((row) => (
+              <TableRow key={row.id}>
+                <TableCell className="mono">{formatClock(row.created_at)}</TableCell>
+                <TableCell className="mono">{row.actor_user_id}</TableCell>
+                <TableCell>{row.action_type}</TableCell>
+                <TableCell className="mono">{row.room_id ?? row.target_user_id ?? "—"}</TableCell>
+                <TableCell>{row.reason || "—"}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </div>
+  )
+}

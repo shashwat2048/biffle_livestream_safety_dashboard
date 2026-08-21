@@ -1,0 +1,70 @@
+import { useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { getRooms } from "@/api/safety"
+import type { RoomTally } from "@/api/types"
+import { safetyKeys } from "@/lib/query-keys"
+import { StreamCard } from "@/components/safety/StreamCard"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Hint } from "@/components/ui/hint"
+import { HINT } from "@/lib/hint-copy"
+import { cn } from "@/lib/utils"
+
+const TALLIES: { id: "all" | RoomTally; label: string; hint: string }[] = [
+  { id: "all", label: "All", hint: HINT.tallyAll },
+  { id: "flagged", label: "Flagged", hint: HINT.tallyFlagged },
+  { id: "watch", label: "Watch", hint: HINT.tallyWatch },
+  { id: "clean", label: "Clean", hint: HINT.tallyClean },
+]
+
+export function StreamsPage() {
+  const [tally, setTally] = useState<"all" | RoomTally>("all")
+  const rooms = useQuery({
+    queryKey: safetyKeys.rooms(tally),
+    queryFn: () => getRooms(tally === "all" ? {} : { tally }),
+    refetchInterval: 15_000,
+  })
+
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-[13px] font-semibold">Live streams</h2>
+        <span className="text-[11px] text-muted-foreground">GET safety/rooms/?tally=</span>
+      </div>
+      <div className="mb-3.5 flex w-fit border border-border">
+        {TALLIES.map((item, index) => (
+          <Hint key={item.id} content={item.hint}>
+            <button
+              type="button"
+              onClick={() => setTally(item.id)}
+              className={cn(
+                "bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground",
+                index < TALLIES.length - 1 && "border-r border-border",
+                tally === item.id && "bg-secondary text-foreground",
+              )}
+            >
+              {item.label}
+            </button>
+          </Hint>
+        ))}
+      </div>
+      {rooms.isPending ? (
+        <div className="grid grid-cols-3 gap-2.5 max-[1100px]:grid-cols-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-48" />
+          ))}
+        </div>
+      ) : (rooms.data?.rooms ?? []).length === 0 ? (
+        <div className="border border-dashed border-border bg-card px-5 py-12 text-center text-muted-foreground">
+          <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">No live rooms</h3>
+          <p className="text-[13px]">If this is empty, the seed command has not been run on dev.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-2.5 max-[1100px]:grid-cols-2">
+          {rooms.data?.rooms.map((room) => (
+            <StreamCard key={room.room_id} room={room} compact />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
