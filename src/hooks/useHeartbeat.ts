@@ -22,7 +22,7 @@ export function useHeartbeat(enabled: boolean) {
           })
         }
       } catch {
-        // next interval retries
+        // Network / 5xx: next interval retries. 401 already cleared the session.
       }
     }
 

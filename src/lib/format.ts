@@ -17,7 +17,14 @@ export function formatAvgResponse(seconds: number | null): string {
 }
 
 export function formatClock(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-GB", { hour12: false })
+  return new Date(iso).toLocaleString("en-GB", {
+    hour12: false,
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  })
 }
 
 export function slaDisplay(report: SafetyReport): {

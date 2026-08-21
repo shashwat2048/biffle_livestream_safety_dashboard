@@ -34,7 +34,7 @@ export function CutDialog() {
     if (!cutRoom) return
     setBusy(true)
     try {
-      const result = await forceEnd(cutRoom.room_id)
+      const result = await forceEnd(cutRoom.room_id, `Cut from console · ${cutRoom.channel_id}`)
       if (result.agora_kicked === false) {
         setKickFailed(true)
         await invalidate()

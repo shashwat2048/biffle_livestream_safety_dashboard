@@ -2,10 +2,11 @@ import { useMemo, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { assignReport, cutAndBan, getReports, resolveReport } from "@/api/safety"
+import { assignReport, cutAndBan, getReports, getSeriousReports, resolveReport } from "@/api/safety"
 import { ApiError } from "@/api/client"
 import type { ReportStatus, SafetyReport, SlaState } from "@/api/types"
 import { slaDisplay } from "@/lib/format"
+import { banTargetFromReport, roomFromReport } from "@/lib/report-room"
 import { safetyKeys } from "@/lib/query-keys"
 import { useInvalidateSafety } from "@/hooks/useInvalidateSafety"
 import { BorderBeam } from "@/components/magicui/border-beam"
@@ -18,11 +19,11 @@ import { cn } from "@/lib/utils"
 
 type Filter = "open" | "reviewing" | "overdue" | "p1"
 
-function queryFor(filter: Filter): { status?: ReportStatus; sla_state?: SlaState; priority?: number } {
+function queryFor(filter: Filter): { status?: ReportStatus; sla_state?: SlaState; serious?: true } {
   if (filter === "open") return { status: "open" }
   if (filter === "reviewing") return { status: "reviewing" }
   if (filter === "overdue") return { sla_state: "overdue" }
-  return { priority: 1 }
+  return { serious: true }
 }
 
 function sevClass(priority: number) {
@@ -40,18 +41,15 @@ export function ReportsPage() {
   const filters = queryFor(filter)
   const reportsQuery = useQuery({
     queryKey: safetyKeys.reports(filters),
-    queryFn: () => getReports(filters),
+    queryFn: () => ("serious" in filters ? getSeriousReports() : getReports(filters)),
     refetchInterval: 10_000,
   })
 
+  const rows = reportsQuery.data?.reports ?? []
   const selected = useMemo(() => {
-    const rows = reportsQuery.data?.reports ?? []
-    if (id) {
-      const match = rows.find((row) => String(row.id) === id)
-      if (match) return match
-    }
+    if (id) return rows.find((row) => String(row.id) === id) ?? null
     return rows[0] ?? null
-  }, [reportsQuery.data, id])
+  }, [rows, id])
 
   const assign = useMutation({
     mutationFn: (report_id: number) => assignReport(report_id),
@@ -125,13 +123,20 @@ export function ReportsPage() {
         <div>
           {reportsQuery.isPending ? (
             Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="mb-1.5 h-14" />)
-          ) : (reportsQuery.data?.reports ?? []).length === 0 ? (
+          ) : reportsQuery.isError ? (
+            <div className="border border-dashed border-border bg-card px-5 py-12 text-center text-muted-foreground">
+              <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">Could not load reports</h3>
+              <p className="text-[13px]">
+                {reportsQuery.error instanceof ApiError ? reportsQuery.error.error_message : "Request failed."}
+              </p>
+            </div>
+          ) : rows.length === 0 ? (
             <div className="border border-dashed border-border bg-card px-5 py-12 text-center text-muted-foreground">
               <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">No reports</h3>
               <p className="text-[13px]">Nothing in this filter.</p>
             </div>
           ) : (
-            reportsQuery.data?.reports.map((report) => {
+            rows.map((report) => {
               const sla = slaDisplay(report)
               const active = selected?.id === report.id
               return (
@@ -187,6 +192,7 @@ export function ReportsPage() {
                           e.stopPropagation()
                           resolve.mutate({ report_id: report.id, status: "resolved" })
                         }}
+                        disabled={resolve.isPending}
                       >
                         Resolve
                       </Button>
@@ -200,6 +206,7 @@ export function ReportsPage() {
                           e.stopPropagation()
                           assign.mutate(report.id)
                         }}
+                        disabled={assign.isPending}
                       >
                         Assign
                       </Button>
@@ -210,7 +217,13 @@ export function ReportsPage() {
             })
           )}
         </div>
-        {selected ? (
+        {id && !selected && !reportsQuery.isPending ? (
+          <aside className="sticky top-0 border border-border bg-card p-3.5">
+            <p className="text-[13px] text-muted-foreground">
+              Report <span className="mono">{id}</span> is not in this filter.
+            </p>
+          </aside>
+        ) : selected ? (
           <aside className="sticky top-0 border border-border bg-card p-3.5">
             <h3 className="text-[13px] font-semibold capitalize">{selected.category} report</h3>
             <div className="mono mb-3 text-[11px] text-muted-foreground">
@@ -252,32 +265,9 @@ export function ReportsPage() {
                   className="w-full"
                   disabled={selected.room?.status !== "live"}
                   onClick={() => {
-                    if (!selected.room || selected.room.status !== "live") return
-                    openWatch({
-                      room_id: selected.room.id,
-                      channel_id: selected.room.channel_id,
-                      title: selected.room.title,
-                      category: "",
-                      status: "live",
-                      is_featured: false,
-                      current_viewers: 0,
-                      peak_viewers: 0,
-                      started_at: null,
-                      scheduled_at: null,
-                      duration_seconds: 0,
-                      tally: "flagged",
-                      open_report_count: 1,
-                      auto_flag: null,
-                      host_user_id: selected.target_user_id ?? 0,
-                      host_username: null,
-                      host: {
-                        creator_id: selected.room.host_id,
-                        user_id: selected.target_user_id ?? 0,
-                        username: null,
-                        profile_pic_url: null,
-                        go_live_topic: "",
-                      },
-                    })
+                    const room = roomFromReport(selected)
+                    if (!room || selected.room?.status !== "live") return
+                    openWatch(room)
                   }}
                 >
                   Watch
@@ -289,32 +279,9 @@ export function ReportsPage() {
                   className="w-full"
                   disabled={selected.room?.status !== "live"}
                   onClick={() => {
-                    if (!selected.room) return
-                    openCut({
-                      room_id: selected.room.id,
-                      channel_id: selected.room.channel_id,
-                      title: selected.room.title,
-                      category: "",
-                      status: "live",
-                      is_featured: false,
-                      current_viewers: 0,
-                      peak_viewers: 0,
-                      started_at: null,
-                      scheduled_at: null,
-                      duration_seconds: 0,
-                      tally: "flagged",
-                      open_report_count: 1,
-                      auto_flag: null,
-                      host_user_id: selected.target_user_id ?? 0,
-                      host_username: null,
-                      host: {
-                        creator_id: selected.room.host_id,
-                        user_id: selected.target_user_id ?? 0,
-                        username: null,
-                        profile_pic_url: null,
-                        go_live_topic: "",
-                      },
-                    })
+                    const room = roomFromReport(selected)
+                    if (!room) return
+                    openCut(room)
                   }}
                 >
                   Cut
@@ -324,6 +291,7 @@ export function ReportsPage() {
                 <Button
                   variant="danger"
                   className="w-full"
+                  disabled={cutBan.isPending}
                   onClick={() => {
                     if (!window.confirm(`Cut & ban for ${selected.room?.title ?? "this report"}?`)) return
                     cutBan.mutate(selected)
@@ -334,19 +302,34 @@ export function ReportsPage() {
               </Hint>
             </div>
             <div className="mt-2 flex gap-1.5">
-              <Hint content={HINT.assign} className="flex-1">
-                <Button
-                  variant="secondary"
-                  className="w-full"
-                  onClick={() => assign.mutate(selected.id)}
-                >
-                  Assign me
-                </Button>
-              </Hint>
+              {selected.status === "reviewing" ? (
+                <Hint content={HINT.resolve} className="flex-1">
+                  <Button
+                    variant="secondary"
+                    className="w-full"
+                    disabled={resolve.isPending}
+                    onClick={() => resolve.mutate({ report_id: selected.id, status: "resolved" })}
+                  >
+                    Resolve
+                  </Button>
+                </Hint>
+              ) : (
+                <Hint content={HINT.assign} className="flex-1">
+                  <Button
+                    variant="secondary"
+                    className="w-full"
+                    disabled={assign.isPending}
+                    onClick={() => assign.mutate(selected.id)}
+                  >
+                    Assign me
+                  </Button>
+                </Hint>
+              )}
               <Hint content={HINT.dismiss} className="flex-1">
                 <Button
                   variant="ghost"
                   className="w-full"
+                  disabled={resolve.isPending}
                   onClick={() => resolve.mutate({ report_id: selected.id, status: "dismissed" })}
                 >
                   Dismiss
@@ -357,14 +340,12 @@ export function ReportsPage() {
                   variant="outline"
                   className="w-full"
                   onClick={() => {
-                    if (selected.target_user_id == null) return
-                    openBan({
-                      user_id: selected.target_user_id,
-                      creator_id: selected.room?.host_id ?? null,
-                      username: null,
-                      room_id: selected.room_id,
-                      title: selected.room?.title,
-                    })
+                    const target = banTargetFromReport(selected)
+                    if (!target) {
+                      toast.error("No person to ban on this report.")
+                      return
+                    }
+                    openBan(target)
                   }}
                 >
                   Ban

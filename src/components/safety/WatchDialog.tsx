@@ -49,13 +49,21 @@ export function WatchDialog() {
           await client.subscribe(user, mediaType)
           if (mediaType === "video" && frameRef.current) {
             user.videoTrack?.play(frameRef.current)
+            setEnded(false)
             setStatus("")
           }
           if (mediaType === "audio") user.audioTrack?.play()
         })
-        client.on("user-unpublished", () => {
-          setEnded(true)
-          setStatus("Stream ended")
+        client.on("user-unpublished", (_user, mediaType) => {
+          if (mediaType === "video") {
+            setStatus("No video · audio may still be on")
+          }
+        })
+        client.on("user-left", () => {
+          if (client.remoteUsers.length === 0) {
+            setEnded(true)
+            setStatus("Stream ended")
+          }
         })
         await client.join(appId, token.channel_id, token.rtc_token, token.uid)
         if (!cancelled) {
@@ -79,6 +87,7 @@ export function WatchDialog() {
       const client = clientRef.current
       clientRef.current = null
       if (client) {
+        client.removeAllListeners()
         void client.leave()
       }
     }
@@ -112,14 +121,23 @@ export function WatchDialog() {
                 <Button
                   variant="secondary"
                   onClick={() => {
-                    openCut(watchRoom)
+                    const room = watchRoom
+                    closeWatch()
+                    openCut(room)
                   }}
                 >
                   Cut
                 </Button>
               </Hint>
               <Hint content={HINT.ban}>
-                <Button variant="danger" onClick={() => openBanFromRoom(watchRoom)}>
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    const room = watchRoom
+                    closeWatch()
+                    openBanFromRoom(room)
+                  }}
+                >
                   Ban
                 </Button>
               </Hint>

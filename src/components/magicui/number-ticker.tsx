@@ -11,12 +11,13 @@ export function NumberTicker({
   decimalPlaces?: number
 }) {
   const ref = useRef<HTMLSpanElement>(null)
+  const fromRef = useRef(value)
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
     const start = performance.now()
-    const from = 0
+    const from = fromRef.current
     const duration = 700
     let frame = 0
     el.textContent = from.toFixed(decimalPlaces)
@@ -26,6 +27,7 @@ export function NumberTicker({
       const current = from + (value - from) * eased
       el.textContent = current.toFixed(decimalPlaces)
       if (t < 1) frame = requestAnimationFrame(tick)
+      else fromRef.current = value
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)

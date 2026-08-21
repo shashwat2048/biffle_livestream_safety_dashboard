@@ -39,7 +39,14 @@ export function StopAllDialog() {
     setBusy(true)
     try {
       const result = await forceEndAll("Stop all from Trust & Safety console")
-      toast.success(`Ended ${result.ended_count} stream${result.ended_count === 1 ? "" : "s"}`)
+      const kickFailed = result.rooms.filter((room) => room.agora_kicked === false).length
+      if (kickFailed > 0) {
+        toast.message(
+          `Ended ${result.ended_count} stream${result.ended_count === 1 ? "" : "s"}. Agora kick failed on ${kickFailed}.`,
+        )
+      } else {
+        toast.success(`Ended ${result.ended_count} stream${result.ended_count === 1 ? "" : "s"}`)
+      }
       await invalidate()
       close()
     } catch (error) {

@@ -53,6 +53,11 @@ export function StreamsPage() {
             <Skeleton key={i} className="h-48" />
           ))}
         </div>
+      ) : rooms.isError ? (
+        <div className="border border-dashed border-border bg-card px-5 py-12 text-center text-muted-foreground">
+          <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">Could not load rooms</h3>
+          <p className="text-[13px]">Polling will retry.</p>
+        </div>
       ) : (rooms.data?.rooms ?? []).length === 0 ? (
         <div className="border border-dashed border-border bg-card px-5 py-12 text-center text-muted-foreground">
           <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">No live rooms</h3>

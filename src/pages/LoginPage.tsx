@@ -25,7 +25,7 @@ export function LoginPage() {
   const navigate = useNavigate()
   const existing = getToken()
   const [iso, setIso] = useState(DEFAULT_DIAL_ISO)
-  const [national, setNational] = useState("1000000085")
+  const [national, setNational] = useState("")
   const [otp, setOtp] = useState("")
   const [step, setStep] = useState<"phone" | "otp">("phone")
   const [busy, setBusy] = useState(false)
@@ -116,8 +116,9 @@ export function LoginPage() {
                       inputMode="numeric"
                       autoComplete="tel-national"
                       placeholder="10-digit number"
+                      maxLength={10}
                       value={national}
-                      onChange={(e) => setNational(e.target.value.replace(/\D/g, ""))}
+                      onChange={(e) => setNational(e.target.value.replace(/\D/g, "").slice(0, 10))}
                     />
                   </div>
                 </div>

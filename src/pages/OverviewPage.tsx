@@ -47,18 +47,23 @@ function Stat({
 
 export function OverviewPage() {
   const summary = useSummary()
-  const rooms = useQuery({
+  const flagged = useQuery({
     queryKey: safetyKeys.rooms("flagged"),
     queryFn: () => getRooms({ tally: "flagged" }),
     refetchInterval: 15_000,
   })
+  const watch = useQuery({
+    queryKey: safetyKeys.rooms("watch"),
+    queryFn: () => getRooms({ tally: "watch" }),
+    refetchInterval: 15_000,
+  })
   const audit = useQuery({
-    queryKey: safetyKeys.audit(0),
+    queryKey: safetyKeys.audit(8, 0),
     queryFn: () => getAudit(8, 0),
     refetchInterval: 15_000,
   })
 
-  if (summary.isPending || !summary.data) {
+  if (summary.isPending && !summary.data) {
     return (
       <div className="grid grid-cols-6 gap-2">
         {Array.from({ length: 6 }).map((_, i) => (
@@ -68,7 +73,19 @@ export function OverviewPage() {
     )
   }
 
+  if (!summary.data) {
+    return (
+      <div className="border border-dashed border-border bg-card px-5 py-12 text-center text-muted-foreground">
+        <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">Could not load summary</h3>
+        <p className="text-[13px]">Polling will retry. If this stays empty, check the API.</p>
+      </div>
+    )
+  }
+
   const s = summary.data
+  const attention = [...(flagged.data?.rooms ?? []), ...(watch.data?.rooms ?? [])]
+  const roomsPending = flagged.isPending || watch.isPending
+  const roomsError = flagged.isError || watch.isError
 
   return (
     <div>
@@ -88,15 +105,25 @@ export function OverviewPage() {
         <h2 className="text-[13px] font-semibold">Needs attention</h2>
         <span className="text-[11px] text-muted-foreground">BE tally · flagged first · poll 15s</span>
       </div>
-      {rooms.isPending ? (
+      {roomsPending ? (
         <div className="mb-6 grid grid-cols-3 gap-2.5 max-[1100px]:grid-cols-2">
           {Array.from({ length: 3 }).map((_, i) => (
             <Skeleton key={i} className="h-48" />
           ))}
         </div>
+      ) : roomsError ? (
+        <div className="mb-6 border border-dashed border-border bg-card px-5 py-12 text-center text-muted-foreground">
+          <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">Could not load rooms</h3>
+          <p className="text-[13px]">Needs attention failed to load.</p>
+        </div>
+      ) : attention.length === 0 ? (
+        <div className="mb-6 border border-dashed border-border bg-card px-5 py-12 text-center text-muted-foreground">
+          <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">Nothing needs attention</h3>
+          <p className="text-[13px]">No flagged or watch rooms live right now.</p>
+        </div>
       ) : (
         <div className="mb-6 grid grid-cols-3 gap-2.5 max-[1100px]:grid-cols-2">
-          {(rooms.data?.rooms ?? []).map((room) => (
+          {attention.map((room) => (
             <StreamCard key={room.room_id} room={room} />
           ))}
         </div>
@@ -107,6 +134,14 @@ export function OverviewPage() {
       </div>
       {audit.isPending ? (
         <Skeleton className="h-40" />
+      ) : audit.isError ? (
+        <div className="border border-dashed border-border bg-card px-5 py-12 text-center text-muted-foreground">
+          <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">Could not load audit</h3>
+        </div>
+      ) : (audit.data?.actions ?? []).length === 0 ? (
+        <div className="border border-dashed border-border bg-card px-5 py-12 text-center text-muted-foreground">
+          <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">No recent actions</h3>
+        </div>
       ) : (
         <Table>
           <TableHeader>

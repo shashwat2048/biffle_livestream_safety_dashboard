@@ -93,6 +93,15 @@ export function UsersPage() {
       <div className="grid grid-cols-[1fr_320px] items-start gap-2.5 max-[1100px]:grid-cols-1">
         {users.isPending ? (
           <Skeleton className="h-64" />
+        ) : users.isError ? (
+          <div className="border border-dashed border-border bg-card px-5 py-12 text-center text-muted-foreground">
+            <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">Could not load users</h3>
+          </div>
+        ) : (users.data?.users ?? []).length === 0 ? (
+          <div className="border border-dashed border-border bg-card px-5 py-12 text-center text-muted-foreground">
+            <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">No users</h3>
+            <p className="text-[13px]">Search by uid or username.</p>
+          </div>
         ) : (
           <Table>
             <TableHeader>
@@ -161,10 +170,27 @@ export function UsersPage() {
                       {ban.scope} · {ban.is_permanent ? "permanent" : "timed"}
                     </span>
                     <Hint content={HINT.lift}>
-                      <Button variant="ghost" size="sm" onClick={() => lift.mutate(ban.id)}>
+                      <Button variant="ghost" size="sm" disabled={lift.isPending} onClick={() => lift.mutate(ban.id)}>
                         Lift
                       </Button>
                     </Hint>
+                  </div>
+                ))
+              )}
+              <div className="mt-4 text-[10px] tracking-[0.06em] text-muted-foreground uppercase">Recent reports</div>
+              {detail.data.recent_reports.length === 0 ? (
+                <p className="mt-1 text-[13px] text-muted-foreground">None</p>
+              ) : (
+                detail.data.recent_reports.map((report) => (
+                  <div key={report.id} className="mt-2 border border-border p-2 text-[12px]">
+                    <div className="font-semibold capitalize">
+                      {report.category} · {report.status}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-muted-foreground">
+                      {report.target_type}
+                      {" · "}
+                      <span className="mono">#{report.id}</span>
+                    </div>
                   </div>
                 ))
               )}

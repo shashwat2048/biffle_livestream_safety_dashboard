@@ -1,5 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom"
-import { getToken } from "@/lib/auth"
+import { useQueryClient } from "@tanstack/react-query"
+import { useEffect } from "react"
+import { useAuthToken } from "@/lib/auth"
 import { useHeartbeat } from "@/hooks/useHeartbeat"
 import { useSummary } from "@/hooks/useSummary"
 import { GridPattern } from "@/components/magicui/grid-pattern"
@@ -11,9 +13,14 @@ import { NotStaffPage } from "@/pages/NotStaffPage"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export function AppShell() {
-  const token = getToken()
+  const token = useAuthToken()
+  const queryClient = useQueryClient()
   const summary = useSummary(Boolean(token))
   useHeartbeat(Boolean(token) && !summary.staffError && !summary.unauthorized)
+
+  useEffect(() => {
+    if (!token) queryClient.clear()
+  }, [token, queryClient])
 
   if (!token) {
     return <Navigate to="/login" replace />

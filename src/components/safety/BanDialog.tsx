@@ -71,10 +71,18 @@ export function BanDialog() {
   const channelDisabled = banTarget != null && banTarget.room_id == null
 
   useEffect(() => {
-    if (channelDisabled && scope === "channel") {
+    if (!banTarget) return
+    setReason("")
+    setMinutes(1440)
+    setBusy(false)
+    if (banTarget.creator_id == null && banTarget.room_id != null) {
+      setScope("channel")
+    } else if (banTarget.creator_id == null) {
+      setScope("live_app")
+    } else {
       setScope("live_host")
     }
-  }, [channelDisabled, scope])
+  }, [banTarget])
 
   const reset = () => {
     setReason("")
@@ -112,8 +120,7 @@ export function BanDialog() {
     } catch (error) {
       if (error instanceof ApiError) {
         if (
-          error.error_code === "live_senior_required" ||
-          error.error_code === "live_ban_duration_required"
+          error.error_code === "live_senior_required"
         ) {
           toast.error("Senior moderator required.")
         } else {
