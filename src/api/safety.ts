@@ -127,11 +127,16 @@ export function resolveReport(
 
 export function cutAndBan(
   report_id: number,
-  body: { duration_minutes?: number; scope?: string; reason?: string } = {},
+  body: { reason: string; duration_minutes?: number; scope?: string },
 ) {
   return authed<ForceEndData>(`${SAFETY}/reports/cut-and-ban/`, {
     method: "POST",
-    body: { report_id, ...body },
+    body: {
+      report_id,
+      reason: body.reason,
+      ...(body.duration_minutes != null ? { duration_minutes: body.duration_minutes } : {}),
+      ...(body.scope ? { scope: body.scope } : {}),
+    },
   })
 }
 

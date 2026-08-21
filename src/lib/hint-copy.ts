@@ -20,7 +20,7 @@ export const HINT = {
     "Join as subscriber only. Does not add to viewer count. Seed rooms may show no video.",
   cut: "End this stream in Biffle and kick Agora. Confirm first. If kick fails, Retry kick stays available.",
   ban: "Open ban dialog for this host.",
-  cutAndBan: "End the stream and ban the host in one confirm.",
+  cutAndBan: "End the stream and ban the host. Reason is required.",
   assign: "Take this report. Sets status to reviewing.",
   resolve: "Close the report as resolved.",
   dismiss: "Close as no violation.",

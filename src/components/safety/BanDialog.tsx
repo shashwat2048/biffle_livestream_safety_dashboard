@@ -144,8 +144,6 @@ export function BanDialog() {
       if (error instanceof ApiError) {
         if (error.error_code === "live_senior_required") {
           toast.error("Senior moderator required.")
-        } else if (error.error_code === "live_ban_target_mismatch") {
-          toast.error(error.error_message)
         } else {
           toast.error(error.error_message)
         }

@@ -13,6 +13,7 @@ import { Hint } from "@/components/ui/hint"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ListPager } from "@/components/safety/ListPager"
+import { ReportSubline } from "@/components/safety/ReportPeople"
 import { useSafetyActions } from "@/components/safety/SafetyActions"
 import { HINT } from "@/lib/hint-copy"
 
@@ -62,11 +63,7 @@ export function UsersPage() {
     setParams(value ? { q: value } : {})
   }
 
-  const roleOf = (user: SafetyUserListItem) => {
-    if (user.is_staff) return "Staff"
-    if (user.creator_id != null) return "Host"
-    return "Viewer"
-  }
+  const roleOf = (user: SafetyUserListItem) => (user.is_host ? "Host" : "Viewer")
 
   return (
     <div>
@@ -172,7 +169,8 @@ export function UsersPage() {
           ) : detail.data ? (
             <>
               <h3 className="text-[13px] font-semibold">{detail.data.username ?? detail.data.user_id}</h3>
-              <div className="mono mb-3 text-[11px] text-muted-foreground">user_id {detail.data.user_id}</div>
+              <div className="mono mb-1 text-[11px] text-muted-foreground">user_id {detail.data.user_id}</div>
+              <div className="mb-3 text-[13px]">{detail.data.is_host ? "Host" : "Viewer"}</div>
               <div className="text-[10px] tracking-[0.06em] text-muted-foreground uppercase">Active bans</div>
               {detail.data.active_bans.length === 0 ? (
                 <p className="mt-1 text-[13px] text-muted-foreground">None</p>
@@ -203,10 +201,15 @@ export function UsersPage() {
                     <div className="font-semibold capitalize">
                       {report.category} · {report.status}
                     </div>
+                    <ReportSubline report={report} />
                     <div className="mt-0.5 text-[11px] text-muted-foreground">
-                      {report.target_type}
-                      {" · "}
-                      <span className="mono">#{report.id}</span>
+                      {report.assigned_to_username ?? "Unassigned"}
+                      {report.target_user_id != null ? (
+                        <>
+                          {" · target "}
+                          {report.target_username ?? <span className="mono">{report.target_user_id}</span>}
+                        </>
+                      ) : null}
                     </div>
                   </div>
                 ))

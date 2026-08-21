@@ -2,7 +2,7 @@ import { useMemo, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { assignReport, cutAndBan, getReport, getReports, resolveReport } from "@/api/safety"
+import { assignReport, getReport, getReports, resolveReport } from "@/api/safety"
 import { ApiError } from "@/api/client"
 import type { ReportStatus, SafetyReport, SlaState } from "@/api/types"
 import { slaDisplay } from "@/lib/format"
@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button"
 import { Hint } from "@/components/ui/hint"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ListPager } from "@/components/safety/ListPager"
+import { ReportPeople, ReportSubline } from "@/components/safety/ReportPeople"
+import { CutAndBanDialog } from "@/components/safety/CutAndBanDialog"
 import { useSafetyActions } from "@/components/safety/SafetyActions"
 import { HINT } from "@/lib/hint-copy"
 import { cn } from "@/lib/utils"
@@ -42,6 +44,7 @@ export function ReportsPage() {
   const invalidate = useInvalidateSafety()
   const [filter, setFilter] = useState<Filter>("open")
   const [offset, setOffset] = useState(0)
+  const [cutBanReport, setCutBanReport] = useState<SafetyReport | null>(null)
   const filters = { ...queryFor(filter), limit: PAGE_SIZE, offset }
   const reportsQuery = useQuery({
     queryKey: safetyKeys.reports(filters),
@@ -66,7 +69,7 @@ export function ReportsPage() {
     Number.isFinite(reportId) &&
     detail.isError &&
     detail.error instanceof ApiError &&
-    detail.error.status === 404
+    (detail.error.status === 404 || detail.error.error_code === "live_report_not_found")
   const detailFailed = Number.isFinite(reportId) && detail.isError && !detailMissing
 
   const assign = useMutation({
@@ -89,22 +92,6 @@ export function ReportsPage() {
     },
     onError: (error) => {
       toast.error(error instanceof ApiError ? error.error_message : "Resolve failed")
-    },
-  })
-
-  const cutBan = useMutation({
-    mutationFn: (report: SafetyReport) =>
-      cutAndBan(report.id, { reason: report.reason || "Cut and ban from report" }),
-    onSuccess: async (result) => {
-      if (result.agora_kicked === false) {
-        toast.message("Room ended in Biffle. Agora kick failed — retry kick.")
-      } else {
-        toast.success("Cut & ban complete")
-      }
-      await invalidate()
-    },
-    onError: (error) => {
-      toast.error(error instanceof ApiError ? error.error_message : "Cut & ban failed")
     },
   })
 
@@ -181,11 +168,7 @@ export function ReportsPage() {
                       {report.category} · {report.target_type}
                       {report.status === "reviewing" ? " · reviewing" : ""}
                     </span>
-                    <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                      <span className="mono">{report.room?.channel_id ?? `room ${report.room_id}`}</span>
-                      {" · "}
-                      {report.source}
-                    </span>
+                    <ReportSubline report={report} />
                   </span>
                   {sla.tone === "overdue" ? (
                     <Hint content={HINT.slaOverdue}>
@@ -286,20 +269,7 @@ export function ReportsPage() {
               <div className="text-[10px] tracking-[0.06em] text-muted-foreground uppercase">Room</div>
               <div className="text-[13px]">{selected.room?.title ?? selected.room_id}</div>
             </div>
-            <div className="mb-2.5">
-              <div className="text-[10px] tracking-[0.06em] text-muted-foreground uppercase">Host</div>
-              <div className="text-[13px]">
-                {selected.room?.host?.username ? (
-                  <span className="mono">{selected.room.host.username}</span>
-                ) : (
-                  <span className="mono">user {selected.room?.host?.user_id ?? selected.room?.host_id ?? "—"}</span>
-                )}
-              </div>
-            </div>
-            <div className="mb-2.5">
-              <div className="text-[10px] tracking-[0.06em] text-muted-foreground uppercase">Reporter</div>
-              <div className="mono text-[13px]">{selected.reporter_user_id}</div>
-            </div>
+            <ReportPeople report={selected} />
             <div className="mb-2.5">
               <div className="text-[10px] tracking-[0.06em] text-muted-foreground uppercase">Reason</div>
               <div className="text-[13px]">{selected.reason || "—"}</div>
@@ -341,11 +311,7 @@ export function ReportsPage() {
                 <Button
                   variant="danger"
                   className="w-full"
-                  disabled={cutBan.isPending}
-                  onClick={() => {
-                    if (!window.confirm(`Cut & ban for ${selected.room?.title ?? "this report"}?`)) return
-                    cutBan.mutate(selected)
-                  }}
+                  onClick={() => setCutBanReport(selected)}
                 >
                   Cut &amp; ban
                 </Button>
@@ -405,6 +371,7 @@ export function ReportsPage() {
           </aside>
         ) : null}
       </div>
+      <CutAndBanDialog report={cutBanReport} onClose={() => setCutBanReport(null)} />
     </div>
   )
 }

@@ -115,17 +115,21 @@ export type SafetyReport = {
   id: number
   room_id: number
   reporter_user_id: number
+  reporter_username: string | null
   target_type: ReportTargetType
   target_user_id: number | null
+  target_username: string | null
   reason: string
   category: ReportCategory
   source: ReportSource
   priority: number
   sla_due_at: string | null
   assigned_to_user_id: number | null
+  assigned_to_username: string | null
   first_action_at: string | null
   status: ReportStatus
   resolved_by_user_id: number | null
+  resolved_by_username: string | null
   resolved_at: string | null
   resolution_note: string
   created_at: string
@@ -153,6 +157,7 @@ export type SafetyUserListItem = {
   user_id: number
   username: string | null
   is_staff: boolean
+  is_host: boolean
   creator_id: number | null
   status: UserStatus
 }
