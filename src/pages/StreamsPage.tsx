@@ -30,14 +30,14 @@ export function StreamsPage() {
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="text-[13px] font-semibold">Live streams</h2>
         <span className="text-[11px] text-muted-foreground">
-          GET safety/rooms/?tally=
-          {rooms.data?.total != null ? ` · ${rooms.data.rooms.length} of ${rooms.data.total}` : ""}
+          <span className="hidden min-[700px]:inline">GET safety/rooms/?tally= · </span>
+          {rooms.data?.total != null ? `${rooms.data.rooms.length} of ${rooms.data.total}` : ""}
         </span>
       </div>
-      <div className="mb-3.5 flex w-fit border border-border">
+      <div className="mb-3.5 flex w-fit max-w-full overflow-x-auto border border-border">
         {TALLIES.map((item, index) => (
           <Hint key={item.id} content={item.hint}>
             <button
@@ -47,7 +47,7 @@ export function StreamsPage() {
                 setOffset(0)
               }}
               className={cn(
-                "bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground",
+                "shrink-0 bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground",
                 index < TALLIES.length - 1 && "border-r border-border",
                 tally === item.id && "bg-secondary text-foreground",
               )}
@@ -58,7 +58,7 @@ export function StreamsPage() {
         ))}
       </div>
       {rooms.isPending ? (
-        <div className="grid grid-cols-3 gap-2.5 max-[1100px]:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-48" />
           ))}
@@ -75,7 +75,7 @@ export function StreamsPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-2.5 max-[1100px]:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-3">
             {rooms.data?.rooms.map((room) => (
               <StreamCard key={room.room_id} room={room} compact />
             ))}

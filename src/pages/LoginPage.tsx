@@ -82,10 +82,10 @@ export function LoginPage() {
   }
 
   return (
-    <div className="relative grid min-h-svh place-items-center p-6">
+    <div className="relative grid min-h-svh place-items-center p-4 min-[640px]:p-6">
       <GridPattern />
       <div className="relative z-10 w-full max-w-[400px] border border-border bg-popover">
-        <div className="flex items-center gap-3 border-b border-border px-6 py-4">
+        <div className="flex items-center gap-3 border-b border-border px-5 py-4 min-[640px]:px-6">
           <img
             src="/biffle-logo.png"
             alt="Biffle"
@@ -97,7 +97,7 @@ export function LoginPage() {
           </div>
         </div>
 
-        <div className="px-6 py-5">
+        <div className="px-5 py-5 min-[640px]:px-6">
           {step === "phone" ? (
             <>
               <h1 className="text-lg font-semibold tracking-tight">Sign in</h1>
@@ -111,7 +111,7 @@ export function LoginPage() {
                     <CountrySelect value={iso} onChange={setIso} embedded />
                     <input
                       id="phone"
-                      className="mono h-10 min-w-0 flex-1 bg-transparent px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                      className="mono h-10 min-w-0 flex-1 bg-transparent px-3 text-base text-foreground outline-none placeholder:text-muted-foreground min-[640px]:text-sm"
                       type="tel"
                       inputMode="numeric"
                       autoComplete="tel-national"

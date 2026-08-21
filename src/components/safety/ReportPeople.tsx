@@ -5,7 +5,7 @@ export function ReportSubline({ report }: { report: SafetyReport }) {
   const hostName = report.room?.host?.username
   const place = hostName || report.room?.channel_id || `room ${report.room_id}`
   return (
-    <span className="mt-0.5 block text-[11px] text-muted-foreground">
+    <span className="mt-0.5 block text-[11px] leading-snug break-words text-muted-foreground">
       {hostName ? place : <span className="mono">{place}</span>}
       {" · reporter "}
       {report.reporter_username ?? <span className="mono">{report.reporter_user_id}</span>}

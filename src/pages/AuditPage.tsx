@@ -19,11 +19,11 @@ export function AuditPage() {
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="text-[13px] font-semibold">Audit</h2>
         <span className="text-[11px] text-muted-foreground">
-          GET safety/audit/ · append-only
-          {audit.data?.total != null ? ` · ${audit.data.actions.length} of ${audit.data.total}` : ""}
+          <span className="hidden min-[700px]:inline">GET safety/audit/ · append-only · </span>
+          {audit.data?.total != null ? `${audit.data.actions.length} of ${audit.data.total}` : ""}
         </span>
       </div>
       {audit.isPending ? (

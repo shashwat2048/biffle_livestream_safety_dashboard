@@ -72,7 +72,7 @@ export function CountrySelect({
       {open ? (
         <ul
           role="listbox"
-          className="absolute top-full left-0 z-20 mt-px min-w-full border border-border bg-popover"
+          className="absolute top-full left-0 z-20 mt-px max-h-[min(16rem,50dvh)] min-w-full overflow-y-auto border border-border bg-popover"
         >
           {DIAL_COUNTRIES.map((country) => (
             <li key={country.iso} role="option" aria-selected={country.iso === selected.iso}>

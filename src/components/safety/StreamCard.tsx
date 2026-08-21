@@ -100,21 +100,21 @@ export function StreamCard({ room, compact }: { room: SafetyRoom; compact?: bool
             )}
           </span>
         </div>
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           <Hint content={HINT.watch}>
-            <Button variant="ghost" className="flex-1" onClick={() => openWatch(room)}>
+            <Button variant="ghost" className="min-w-0 flex-1" onClick={() => openWatch(room)}>
               <Eye />
               Watch
             </Button>
           </Hint>
           <Hint content={HINT.cut}>
-            <Button variant="secondary" className="flex-1" onClick={() => openCut(room)}>
+            <Button variant="secondary" className="min-w-0 flex-1" onClick={() => openCut(room)}>
               <Scissors />
               Cut
             </Button>
           </Hint>
           <Hint content={HINT.ban}>
-            <Button variant="danger" className="flex-1" onClick={() => openBanFromRoom(room)}>
+            <Button variant="danger" className="min-w-0 flex-1" onClick={() => openBanFromRoom(room)}>
               <Ban />
               Ban
             </Button>

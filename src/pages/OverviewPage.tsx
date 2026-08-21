@@ -65,7 +65,7 @@ export function OverviewPage() {
 
   if (summary.isPending && !summary.data) {
     return (
-      <div className="grid grid-cols-6 gap-2">
+      <div className="grid grid-cols-2 gap-2 min-[640px]:grid-cols-3 min-[1100px]:grid-cols-6">
         {Array.from({ length: 6 }).map((_, i) => (
           <Skeleton key={i} className="h-[72px]" />
         ))}
@@ -89,7 +89,7 @@ export function OverviewPage() {
 
   return (
     <div>
-      <div className="mb-5 grid grid-cols-6 gap-2 max-[1100px]:grid-cols-3">
+      <div className="mb-5 grid grid-cols-2 gap-2 min-[640px]:grid-cols-3 min-[1100px]:grid-cols-6">
         <Stat value={s.live_now} label="Live now" />
         <Stat value={s.flagged_streams} label="Flagged" rail="flagged" hint={HINT.tallyFlagged} />
         <Stat value={s.open_reports} label="Open reports" rail="watch" />
@@ -101,12 +101,12 @@ export function OverviewPage() {
         />
         <Stat value={s.concurrent_viewers} label="Concurrent viewers" />
       </div>
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="text-[13px] font-semibold">Needs attention</h2>
-        <span className="text-[11px] text-muted-foreground">BE tally · flagged first · poll 15s</span>
+        <span className="hidden text-[11px] text-muted-foreground min-[700px]:inline">BE tally · flagged first · poll 15s</span>
       </div>
       {roomsPending ? (
-        <div className="mb-6 grid grid-cols-3 gap-2.5 max-[1100px]:grid-cols-2">
+        <div className="mb-6 grid grid-cols-1 gap-2.5 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <Skeleton key={i} className="h-48" />
           ))}
@@ -122,17 +122,17 @@ export function OverviewPage() {
           <p className="text-[13px]">No flagged or watch rooms live right now.</p>
         </div>
       ) : (
-        <div className="mb-6 grid grid-cols-3 gap-2.5 max-[1100px]:grid-cols-2">
+        <div className="mb-6 grid grid-cols-1 gap-2.5 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-3">
           {attention.map((room) => (
             <StreamCard key={room.room_id} room={room} />
           ))}
         </div>
       )}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="text-[13px] font-semibold">Recent actions</h2>
         <span className="text-[11px] text-muted-foreground">
-          GET safety/audit/
-          {audit.data?.total != null ? ` · ${audit.data.actions.length} of ${audit.data.total}` : ""}
+          <span className="hidden min-[700px]:inline">GET safety/audit/ · </span>
+          {audit.data?.total != null ? `${audit.data.actions.length} of ${audit.data.total}` : ""}
         </span>
       </div>
       {audit.isPending ? (

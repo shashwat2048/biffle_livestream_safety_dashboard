@@ -2,16 +2,7 @@ import { useEffect, type ReactNode } from "react"
 import { Alert } from "@/components/ui/alert"
 import { Separator } from "@/components/ui/separator"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-
-const TOC = [
-  { id: "overview", label: "Overview" },
-  { id: "streams", label: "Streams" },
-  { id: "reports", label: "Reports" },
-  { id: "ban", label: "Ban" },
-  { id: "users", label: "Users" },
-  { id: "audit", label: "Audit" },
-  { id: "roles", label: "Roles" },
-] as const
+import { HelpTocNav, scrollHelpSection } from "@/components/safety/HelpTocNav"
 
 function Code({ children }: { children: string }) {
   return <span className="mono">{children}</span>
@@ -29,33 +20,16 @@ function Body({ children }: { children: ReactNode }) {
   return <p className="mt-2 max-w-[62ch] text-[13px] leading-relaxed text-muted-foreground">{children}</p>
 }
 
-function TocNav({ className }: { className?: string }) {
-  return (
-    <nav aria-label="Help sections" className={className}>
-      {TOC.map((item) => (
-        <a
-          key={item.id}
-          href={`#${item.id}`}
-          className="border border-transparent px-2 py-1.5 text-[12px] text-muted-foreground hover:bg-secondary hover:text-foreground"
-        >
-          {item.label}
-        </a>
-      ))}
-    </nav>
-  )
-}
-
 export function HelpPage() {
   useEffect(() => {
     const id = window.location.hash.replace(/^#/, "")
     if (!id) return
-    document.getElementById(id)?.scrollIntoView()
+    scrollHelpSection(id)
   }, [])
 
   return (
-    <div className="grid grid-cols-[160px_1fr] items-start gap-6 max-[900px]:grid-cols-1">
-      <TocNav className="sticky top-0 hidden flex-col gap-0.5 border-r border-border pr-3 min-[901px]:flex" />
-      <TocNav className="mb-1 hidden flex-wrap border-b border-border pb-3 max-[900px]:flex" />
+    <div className="grid grid-cols-1 items-start gap-6 min-[1100px]:grid-cols-[160px_1fr]">
+      <HelpTocNav className="sticky top-0 hidden flex-col gap-0.5 border-r border-border pr-3 min-[1100px]:flex" />
       <div className="min-w-0 space-y-5">
         <div>
           <h2 className="text-[14px] font-semibold tracking-tight">Biffle Live — Ops help</h2>

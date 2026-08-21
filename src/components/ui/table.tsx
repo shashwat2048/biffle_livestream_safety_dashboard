@@ -3,8 +3,11 @@ import { cn } from "@/lib/utils"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div className="w-full border border-border bg-card">
-      <table className={cn("w-full caption-bottom border-collapse text-[13px]", className)} {...props} />
+    <div className="w-full overflow-x-auto border border-border bg-card">
+      <table
+        className={cn("w-full min-w-[36rem] caption-bottom border-collapse text-[13px]", className)}
+        {...props}
+      />
     </div>
   )
 }

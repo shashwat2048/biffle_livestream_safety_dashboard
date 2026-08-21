@@ -99,7 +99,7 @@ export function WatchDialog() {
         {watchRoom ? (
           <>
             <DialogHeader>
-              <DialogTitle>
+              <DialogTitle className="break-all">
                 Watch · <span className="mono">{watchRoom.channel_id}</span>
               </DialogTitle>
               <DialogDescription>
@@ -109,7 +109,7 @@ export function WatchDialog() {
             </DialogHeader>
             <div
               ref={frameRef}
-              className="relative mb-3 grid h-[360px] place-items-center border border-border bg-black text-xs text-muted-foreground"
+              className="relative mb-3 grid h-[min(360px,42dvh)] place-items-center border border-border bg-black text-xs text-muted-foreground min-[640px]:h-[360px]"
             >
               {ended ? "Stream ended" : status}
             </div>

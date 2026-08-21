@@ -7,7 +7,7 @@ export function NotStaffPage() {
   const navigate = useNavigate()
 
   return (
-    <div className="relative grid min-h-svh place-items-center p-6">
+    <div className="relative grid min-h-svh place-items-center p-4 min-[640px]:p-6">
       <GridPattern />
       <div className="relative z-10 w-full max-w-[380px] border border-border bg-popover p-7">
         <div className="mb-2 text-[11px] tracking-[0.08em] text-muted-foreground uppercase">Access</div>

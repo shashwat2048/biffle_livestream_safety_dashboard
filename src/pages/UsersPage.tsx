@@ -67,11 +67,11 @@ export function UsersPage() {
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="text-[13px] font-semibold">Users</h2>
         <span className="text-[11px] text-muted-foreground">
-          GET safety/users/?q= · lift via ban_id
-          {users.data?.total != null ? ` · ${users.data.users.length} of ${users.data.total}` : ""}
+          <span className="hidden min-[700px]:inline">GET safety/users/?q= · lift via ban_id · </span>
+          {users.data?.total != null ? `${users.data.users.length} of ${users.data.total}` : ""}
         </span>
       </div>
       <form
@@ -81,9 +81,9 @@ export function UsersPage() {
           submitSearch(q.trim())
         }}
       >
-        <Hint content={HINT.search}>
+        <Hint content={HINT.search} className="min-w-0 flex-1 max-[640px]:max-w-none min-[641px]:max-w-xs">
           <Input
-            className="h-8 max-w-xs"
+            className="h-8 w-full text-[16px] min-[640px]:text-sm"
             value={q}
             placeholder="uid, username"
             onChange={(e) => setQ(e.target.value)}
@@ -161,7 +161,7 @@ export function UsersPage() {
           />
           </>
         )}
-        <aside className="sticky top-0 border border-border bg-card p-3.5">
+        <aside className="border border-border bg-card p-3.5 min-[1100px]:sticky min-[1100px]:top-0">
           {!selectedId ? (
             <p className="text-[13px] text-muted-foreground">Select a user to load bans.</p>
           ) : detail.isPending ? (

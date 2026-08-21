@@ -7,6 +7,7 @@ import {
   IdCard,
   Activity,
   CircleHelp,
+  X,
 } from "lucide-react"
 import { useSummary } from "@/hooks/useSummary"
 import { SHOW_KYC } from "@/lib/flags"
@@ -24,20 +25,38 @@ const items = [
   { to: "/help", label: "Help", icon: CircleHelp, section: "Manage", hint: HINT.navHelp },
 ] as const
 
-export function Sidebar() {
+export function Sidebar({
+  compact,
+  onNavigate,
+}: {
+  compact?: boolean
+  onNavigate?: () => void
+}) {
   const { data } = useSummary()
   const mods = data?.mods_online ?? 0
 
   return (
-    <aside className="flex h-svh w-[220px] shrink-0 flex-col overflow-y-auto border-r border-border bg-popover px-2.5 py-4">
-      <div className="mb-2 border-b border-border px-2.5 pb-4">
-        <img
-          src="/biffle-logo.png"
-          alt="Biffle"
-          className="mb-3 size-10 border border-border object-cover"
-        />
-        <div className="text-[13px] font-semibold tracking-tight">Biffle Live</div>
-        <div className="mt-0.5 text-[11px] text-muted-foreground">Trust &amp; Safety</div>
+    <aside className="flex h-svh w-[min(220px,88vw)] shrink-0 flex-col overflow-y-auto border-r border-border bg-popover px-2.5 py-4 min-[1100px]:w-[220px]">
+      <div className="mb-2 flex items-start justify-between gap-2 border-b border-border px-2.5 pb-4">
+        <div>
+          <img
+            src="/biffle-logo.png"
+            alt="Biffle"
+            className="mb-3 size-10 border border-border object-cover"
+          />
+          <div className="text-[13px] font-semibold tracking-tight">Biffle Live</div>
+          <div className="mt-0.5 text-[11px] text-muted-foreground">Trust &amp; Safety</div>
+        </div>
+        {compact ? (
+          <button
+            type="button"
+            aria-label="Close navigation"
+            onClick={onNavigate}
+            className="grid size-10 shrink-0 place-items-center border border-border bg-card text-foreground"
+          >
+            <X className="size-4" strokeWidth={1.8} />
+          </button>
+        ) : null}
       </div>
       {(["Monitor", "Manage"] as const).map((section) => (
         <div key={section}>
@@ -52,9 +71,10 @@ export function Sidebar() {
                 <NavLink
                   to={item.to}
                   end={"end" in item ? item.end : false}
+                  onClick={onNavigate}
                   className={({ isActive }) =>
                     cn(
-                      "mb-px flex w-full items-center gap-2.5 px-2.5 py-2 text-left text-[13px] font-medium text-muted-foreground",
+                      "mb-px flex min-h-11 w-full items-center gap-2.5 px-2.5 py-2.5 text-left text-[13px] font-medium text-muted-foreground min-[1100px]:min-h-0 min-[1100px]:py-2",
                       isActive && "border border-border bg-secondary text-foreground",
                       !isActive && "border border-transparent hover:bg-secondary hover:text-foreground",
                     )

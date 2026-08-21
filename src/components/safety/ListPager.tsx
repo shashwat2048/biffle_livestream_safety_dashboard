@@ -18,7 +18,7 @@ export function ListPager({
   const hasNext = offset + count < total
   if (!hasPrev && !hasNext) return null
   return (
-    <div className="mt-3 flex items-center gap-2">
+    <div className="mt-3 flex flex-wrap items-center gap-2">
       <Button
         type="button"
         variant="ghost"

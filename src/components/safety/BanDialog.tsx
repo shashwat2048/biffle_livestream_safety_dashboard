@@ -198,7 +198,7 @@ export function BanDialog() {
                 />
               </Hint>
             </div>
-            <div className="mb-3 flex gap-1.5">
+            <div className="mb-3 flex flex-wrap gap-1.5">
               {SCOPES.map((item) => {
                 const disabled = item.id === "channel" && channelDisabled
                 return (
@@ -214,7 +214,7 @@ export function BanDialog() {
                 )
               })}
             </div>
-            <div className="mb-1 flex gap-1.5">
+            <div className="mb-1 flex flex-wrap gap-1.5">
               {DURATIONS.filter((item) => item.minutes != null || senior).map((item) => (
                 <Chip
                   key={item.label}

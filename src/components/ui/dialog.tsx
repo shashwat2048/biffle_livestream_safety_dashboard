@@ -40,8 +40,8 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 w-[min(440px,calc(100%-48px))] -translate-x-1/2 -translate-y-1/2 border border-border bg-popover p-5 shadow-none",
-          wide && "w-[min(860px,calc(100%-48px))]",
+          "fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-24px)] w-[min(440px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto border border-border bg-popover p-4 shadow-none min-[640px]:p-5",
+          wide && "w-[min(860px,calc(100vw-24px))]",
           className,
         )}
         {...props}
@@ -57,7 +57,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("mt-4 flex justify-end gap-2", className)} {...props} />
+  return <div className={cn("mt-4 flex flex-wrap justify-end gap-2", className)} {...props} />
 }
 
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {

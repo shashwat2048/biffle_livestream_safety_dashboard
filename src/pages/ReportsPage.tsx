@@ -104,14 +104,14 @@ export function ReportsPage() {
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="text-[13px] font-semibold">Report queue</h2>
         <span className="text-[11px] text-muted-foreground">
-          GET safety/reports/ · sla_due_at ASC
-          {reportsQuery.data?.total != null ? ` · ${rows.length} of ${reportsQuery.data.total}` : ""}
+          <span className="hidden min-[700px]:inline">GET safety/reports/ · sla_due_at ASC · </span>
+          {reportsQuery.data?.total != null ? `${rows.length} of ${reportsQuery.data.total}` : ""}
         </span>
       </div>
-      <div className="mb-3.5 flex w-fit border border-border">
+      <div className="mb-3.5 flex w-fit max-w-full overflow-x-auto border border-border">
         {chips.map((item, index) => (
           <button
             key={item.id}
@@ -121,7 +121,7 @@ export function ReportsPage() {
               setOffset(0)
             }}
             className={cn(
-              "bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground",
+              "shrink-0 bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground",
               index < chips.length - 1 && "border-r border-border",
               filter === item.id && "bg-secondary text-foreground",
             )}
@@ -157,7 +157,7 @@ export function ReportsPage() {
                   type="button"
                   onClick={() => navigate(`/reports/${report.id}`)}
                   className={cn(
-                    "relative mb-1.5 grid w-full grid-cols-[3px_1fr_auto_auto] items-center gap-3 border border-border bg-card px-3 py-2.5 text-left",
+                    "relative mb-1.5 grid w-full grid-cols-[3px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border border-border bg-card px-3 py-2.5 text-left max-[640px]:grid-cols-[3px_minmax(0,1fr)]",
                     active && "bg-secondary",
                   )}
                 >
@@ -170,6 +170,7 @@ export function ReportsPage() {
                     </span>
                     <ReportSubline report={report} />
                   </span>
+                  <span className="flex items-center justify-end gap-1.5 max-[640px]:col-start-2 max-[640px]:justify-start">
                   {sla.tone === "overdue" ? (
                     <Hint content={HINT.slaOverdue}>
                       <span
@@ -220,6 +221,7 @@ export function ReportsPage() {
                       </Button>
                     </Hint>
                   )}
+                  </span>
                 </button>
               )
             })}
@@ -234,23 +236,23 @@ export function ReportsPage() {
           )}
         </div>
         {detailMissing ? (
-          <aside className="sticky top-0 border border-border bg-card p-3.5">
+          <aside className="border border-border bg-card p-3.5 min-[1100px]:sticky min-[1100px]:top-0">
             <p className="text-[13px] text-muted-foreground">
               Report <span className="mono">{id}</span> was not found.
             </p>
           </aside>
         ) : detailFailed ? (
-          <aside className="sticky top-0 border border-border bg-card p-3.5">
+          <aside className="border border-border bg-card p-3.5 min-[1100px]:sticky min-[1100px]:top-0">
             <p className="text-[13px] text-muted-foreground">
               Could not load report <span className="mono">{id}</span>.
             </p>
           </aside>
         ) : Number.isFinite(reportId) && detail.isPending && !selected ? (
-          <aside className="sticky top-0 border border-border bg-card p-3.5">
+          <aside className="border border-border bg-card p-3.5 min-[1100px]:sticky min-[1100px]:top-0">
             <Skeleton className="h-64" />
           </aside>
         ) : selected ? (
-          <aside className="sticky top-0 border border-border bg-card p-3.5">
+          <aside className="border border-border bg-card p-3.5 min-[1100px]:sticky min-[1100px]:top-0">
             <h3 className="text-[13px] font-semibold capitalize">{selected.category} report</h3>
             <div className="mono mb-3 text-[11px] text-muted-foreground">
               id {selected.id} · sla_state {selected.sla_state ?? "—"}
@@ -278,8 +280,8 @@ export function ReportsPage() {
               <div className="text-[10px] tracking-[0.06em] text-muted-foreground uppercase">Evidence</div>
               <div className="text-[13px]">Watch live. No recording clip this increment.</div>
             </div>
-            <div className="mt-3 flex gap-1.5">
-              <Hint content={HINT.watch} className="flex-1">
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              <Hint content={HINT.watch} className="min-w-[5.5rem] flex-1">
                 <Button
                   variant="ghost"
                   className="w-full"
@@ -293,7 +295,7 @@ export function ReportsPage() {
                   Watch
                 </Button>
               </Hint>
-              <Hint content={HINT.cut} className="flex-1">
+              <Hint content={HINT.cut} className="min-w-[5.5rem] flex-1">
                 <Button
                   variant="secondary"
                   className="w-full"
@@ -307,7 +309,7 @@ export function ReportsPage() {
                   Cut
                 </Button>
               </Hint>
-              <Hint content={HINT.cutAndBan} className="flex-1">
+              <Hint content={HINT.cutAndBan} className="min-w-[5.5rem] flex-1">
                 <Button
                   variant="danger"
                   className="w-full"
@@ -317,9 +319,9 @@ export function ReportsPage() {
                 </Button>
               </Hint>
             </div>
-            <div className="mt-2 flex gap-1.5">
+            <div className="mt-2 flex flex-wrap gap-1.5">
               {selected.status === "reviewing" ? (
-                <Hint content={HINT.resolve} className="flex-1">
+                <Hint content={HINT.resolve} className="min-w-[5.5rem] flex-1">
                   <Button
                     variant="secondary"
                     className="w-full"
@@ -330,7 +332,7 @@ export function ReportsPage() {
                   </Button>
                 </Hint>
               ) : (
-                <Hint content={HINT.assign} className="flex-1">
+                <Hint content={HINT.assign} className="min-w-[5.5rem] flex-1">
                   <Button
                     variant="secondary"
                     className="w-full"
@@ -341,7 +343,7 @@ export function ReportsPage() {
                   </Button>
                 </Hint>
               )}
-              <Hint content={HINT.dismiss} className="flex-1">
+              <Hint content={HINT.dismiss} className="min-w-[5.5rem] flex-1">
                 <Button
                   variant="ghost"
                   className="w-full"
@@ -351,7 +353,7 @@ export function ReportsPage() {
                   Dismiss
                 </Button>
               </Hint>
-              <Hint content={HINT.ban} className="flex-1">
+              <Hint content={HINT.ban} className="min-w-[5.5rem] flex-1">
                 <Button
                   variant="outline"
                   className="w-full"
