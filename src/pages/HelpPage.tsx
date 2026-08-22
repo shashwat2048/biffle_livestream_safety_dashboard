@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react"
+import { useSearchParams } from "react-router-dom"
 import { Alert } from "@/components/ui/alert"
 import { Separator } from "@/components/ui/separator"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -21,11 +22,12 @@ function Body({ children }: { children: ReactNode }) {
 }
 
 export function HelpPage() {
+  const [params] = useSearchParams()
   useEffect(() => {
-    const id = window.location.hash.replace(/^#/, "")
+    const id = params.get("section")
     if (!id) return
     scrollHelpSection(id)
-  }, [])
+  }, [params])
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 min-[1100px]:grid-cols-[160px_1fr]">

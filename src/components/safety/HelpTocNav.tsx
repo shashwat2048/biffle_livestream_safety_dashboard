@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react"
+import { useSearchParams } from "react-router-dom"
 import { cn } from "@/lib/utils"
 
 export const HELP_TOC = [
@@ -26,10 +27,13 @@ export function HelpTocNav({
   className?: string
   id?: string
 }) {
+  const [params, setParams] = useSearchParams()
+  const active = params.get("section")
+
   const onClick = (event: MouseEvent<HTMLAnchorElement>, section: string) => {
     event.preventDefault()
     scrollHelpSection(section)
-    window.history.replaceState(null, "", `#${section}`)
+    setParams({ section }, { replace: true })
   }
 
   return (
@@ -37,10 +41,11 @@ export function HelpTocNav({
       {HELP_TOC.map((item) => (
         <a
           key={item.id}
-          href={`#${item.id}`}
+          href={`?section=${item.id}`}
           onClick={(event) => onClick(event, item.id)}
           className={cn(
             "border border-transparent px-2 py-1.5 text-[12px] text-muted-foreground hover:bg-secondary hover:text-foreground",
+            active === item.id && "border-border bg-secondary text-foreground",
           )}
         >
           {item.label}
