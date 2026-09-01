@@ -84,7 +84,7 @@ export function LoginPage() {
   return (
     <div className="relative grid min-h-svh place-items-center p-4 min-[640px]:p-6">
       <GridPattern />
-      <div className="relative z-10 w-full max-w-[400px] border border-border bg-popover">
+      <div className="relative z-10 w-full max-w-100 border border-border bg-popover">
         <div className="flex items-center gap-3 border-b border-border px-5 py-4 min-[640px]:px-6">
           <img
             src="/biffle-logo.png"
